@@ -1,0 +1,140 @@
+# Minimum Edges Between Two Vertices
+
+
+---
+
+## Approach 1: Brute Force — DFS + Backtracking
+
+Explore all possible simple paths from the source to the destination using DFS and maintain the minimum number of edges.
+
+### Python Code
+
+```python
+class Solution:
+    def minEdges(self, adj, u, v):
+        n = len(adj)
+
+        visited = [False] * n
+        ans = float('inf')
+
+        def dfs(node, edges):
+            nonlocal ans
+
+            # Destination reached
+            if node == v:
+                ans = min(ans, edges)
+                return
+
+            visited[node] = True
+
+            # Explore all unvisited neighbors
+            for neighbor in adj[node]:
+                if not visited[neighbor]:
+                    dfs(neighbor, edges + 1)
+
+            # Backtracking
+            visited[node] = False
+
+        dfs(u, 0)
+
+        return ans if ans != float('inf') else -1
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V!)
+- **Space Complexity:** O(V)
+
+> This approach may give TLE or recursion depth errors for large graphs.
+
+---
+
+## Approach 2: Better Solution — BFS + Distance Array
+
+Use BFS to traverse the graph level by level and maintain a distance array to store the minimum number of edges from the source vertex.
+
+The distance array also works as a visited array.
+
+### Python Code
+
+```python
+from collections import deque
+
+class Solution:
+    def minEdges(self, adj, u, v):
+        n = len(adj)
+
+        distance = [-1] * n
+        queue = deque([u])
+
+        # Distance from source to itself
+        distance[u] = 0
+
+        while queue:
+            node = queue.popleft()
+
+            # Explore adjacent vertices
+            for neighbor in adj[node]:
+
+                # Check if neighbor is unvisited
+                if distance[neighbor] == -1:
+
+                    # Update shortest distance
+                    distance[neighbor] = distance[node] + 1
+
+                    queue.append(neighbor)
+
+        return distance[v]
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
+
+---
+
+## Approach 3: Optimized Solution — BFS + Early Return
+
+Use BFS with a queue that stores the current vertex and its distance from the source.
+
+Return immediately when the destination vertex is reached.
+
+### Python Code
+
+```python
+from collections import deque
+
+class Solution:
+    def minEdges(self, adj, u, v):
+        n = len(adj)
+
+        visited = [False] * n
+        queue = deque([(u, 0)])
+
+        visited[u] = True
+
+        while queue:
+            node, edges = queue.popleft()
+
+            # Destination reached
+            if node == v:
+                return edges
+
+            # Explore unvisited neighbors
+            for neighbor in adj[node]:
+                if not visited[neighbor]:
+                    visited[neighbor] = True
+                    queue.append((neighbor, edges + 1))
+
+        # No path exists
+        return -1
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
+
+---
+
