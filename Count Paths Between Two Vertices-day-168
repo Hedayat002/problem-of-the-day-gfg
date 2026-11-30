@@ -1,0 +1,150 @@
+# Count Paths Between Two Vertices
+
+## 1. Recursion
+
+```python
+class Solution:
+    MOD = 10**9 + 7
+
+    def dfs(self, u, v, adj):
+        if u == v:
+            return 1
+
+        paths = 0
+
+        for node in adj[u]:
+            paths = (paths + self.dfs(node, v, adj)) % self.MOD
+
+        return paths
+
+    def countPaths(self, adj: list[list[int]], u: int, v: int) -> int:
+        return self.dfs(u, v, adj)
+```
+
+- **Time Complexity:** O(2^V)
+- **Space Complexity:** O(V)
+
+---
+
+## 2. Memoization (Top-Down)
+
+class Solution:
+    MOD = 10**9 + 7
+
+    def dfs(self, u, v, adj, dp):
+        if u == v:
+            return 1
+
+        if dp[u] != -1:
+            return dp[u]
+
+        paths = 0
+
+        for node in adj[u]:
+            paths = (paths + self.dfs(node, v, adj, dp)) % self.MOD
+
+        dp[u] = paths
+
+        return dp[u]
+
+    def countPaths(self, adj: list[list[int]], u: int, v: int) -> int:
+        n = len(adj)
+        dp = [-1] * n
+
+        return self.dfs(u, v, adj, dp)
+```
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
+
+---
+
+## 3. Tabulation (Bottom-Up)
+
+```python
+from collections import deque
+
+class Solution:
+    MOD = 10**9 + 7
+
+    def countPaths(self, adj: list[list[int]], u: int, v: int) -> int:
+        n = len(adj)
+
+        indegree = [0] * n
+        topo = []
+
+        for i in range(n):
+            for node in adj[i]:
+                indegree[node] += 1
+
+        q = deque(i for i in range(n) if indegree[i] == 0)
+
+        while q:
+            curr = q.popleft()
+            topo.append(curr)
+
+            for node in adj[curr]:
+                indegree[node] -= 1
+
+                if indegree[node] == 0:
+                    q.append(node)
+
+        dp = [0] * n
+        dp[v] = 1
+
+        for curr in reversed(topo):
+            if curr == v:
+                continue
+
+            for node in adj[curr]:
+                dp[curr] = (dp[curr] + dp[node]) % self.MOD
+
+        return dp[u]
+```
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
+
+---
+
+## 4. Space Optimization
+
+```python
+from collections import deque
+
+class Solution:
+    MOD = 10**9 + 7
+
+    def countPaths(self, adj: list[list[int]], u: int, v: int) -> int:
+        n = len(adj)
+
+        indegree = [0] * n
+        dp = [0] * n
+
+        for i in range(n):
+            for node in adj[i]:
+                indegree[node] += 1
+
+        q = deque(i for i in range(n) if indegree[i] == 0)
+
+        dp[u] = 1
+
+        while q:
+            curr = q.popleft()
+
+            if curr == v:
+                return dp[v]
+
+            for node in adj[curr]:
+                dp[node] = (dp[node] + dp[curr]) % self.MOD
+
+                indegree[node] -= 1
+
+                if indegree[node] == 0:
+                    q.append(node)
+
+        return dp[v]
+```
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
