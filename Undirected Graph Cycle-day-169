@@ -1,0 +1,170 @@
+# Undirected Graph Cycle
+
+## Approach 1: Brute Force — Edge Removal + DFS
+
+### Intuition
+
+- Consider each edge of the graph.
+- Temporarily ignore the selected edge.
+- Check whether another path exists between its endpoints.
+- If another path exists, the graph contains a cycle.
+
+### Python Code
+
+```python
+class Solution:
+    def isCycle(self, adj: list) -> bool:
+        V = len(adj)
+
+        def hasPath(src, dest):
+            visited = [False] * V
+            stack = [src]
+            visited[src] = True
+
+            while stack:
+                node = stack.pop()
+
+                if node == dest:
+                    return True
+
+                skipped = False
+
+                for neighbor in adj[node]:
+
+                    # Ignore the selected edge
+                    if node == src and neighbor == dest and not skipped:
+                        skipped = True
+                        continue
+
+                    if not visited[neighbor]:
+                        visited[neighbor] = True
+                        stack.append(neighbor)
+
+            return False
+
+        for u in range(V):
+            for v in adj[u]:
+                if u <= v:
+                    if hasPath(u, v):
+                        return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E * (V + E))
+- **Space Complexity:** O(V)
+
+---
+
+## Approach 2: Better Solution — DFS + Parent Tracking
+
+### Intuition
+
+- Traverse the graph using Depth First Search.
+- Maintain a visited array and track the parent of each node.
+- If an adjacent node is already visited and is not the parent
+  of the current node, a cycle exists.
+- Repeat DFS for every unvisited connected component.
+
+### Python Code
+
+```python
+class Solution:
+    def dfs(self, v, adj, visited, parent):
+
+        # Mark the current node as visited
+        visited[v] = True
+
+        for neighbor in adj[v]:
+
+            # Visit unvisited adjacent vertices
+            if not visited[neighbor]:
+                if self.dfs(neighbor, adj, visited, v):
+                    return True
+
+            # Cycle detected
+            elif neighbor != parent:
+                return True
+
+        return False
+
+    def isCycle(self, adj: list) -> bool:
+        V = len(adj)
+
+        # Initialize visited array
+        visited = [False] * V
+
+        # Handle disconnected components
+        for u in range(V):
+            if not visited[u]:
+                if self.dfs(u, adj, visited, -1):
+                    return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
+
+The auxiliary space includes the visited array and recursion stack.
+
+---
+
+## Approach 3: Optimized Solution — BFS + Parent Tracking
+
+### Intuition
+
+- Traverse the graph using Breadth First Search.
+- Store each node along with its parent in a queue.
+- Mark each node as visited before inserting it into the queue.
+- If a visited neighbor is not the parent of the current node,
+  return True.
+- Process all connected components.
+
+### Python Code
+
+```python
+from collections import deque
+
+class Solution:
+    def isCycle(self, adj: list) -> bool:
+        V = len(adj)
+
+        visited = [False] * V
+
+        for u in range(V):
+
+            if visited[u]:
+                continue
+
+            # Store (node, parent)
+            queue = deque([(u, -1)])
+            visited[u] = True
+
+            while queue:
+                node, parent = queue.popleft()
+
+                for neighbor in adj[node]:
+
+                    if not visited[neighbor]:
+                        visited[neighbor] = True
+                        queue.append((neighbor, node))
+
+                    # Cycle detected
+                    elif neighbor != parent:
+                        return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
+
+---
+
