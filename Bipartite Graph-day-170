@@ -1,0 +1,169 @@
+# Bipartite Graph
+
+## Approach 1: Brute Force (Backtracking)
+
+### Python Code
+
+```python
+class Solution:
+
+    def isSafe(self, node, clr, color, adj):
+
+        # Check all adjacent vertices
+        for neighbor in adj[node]:
+
+            if neighbor == node or color[neighbor] == clr:
+                return False
+
+        return True
+
+    def solve(self, node, V, color, adj):
+
+        # All vertices are colored
+        if node == V:
+            return True
+
+        # Try both colors
+        for clr in range(2):
+
+            if self.isSafe(node, clr, color, adj):
+
+                # Assign color
+                color[node] = clr
+
+                # Recur for next vertex
+                if self.solve(node + 1, V, color, adj):
+                    return True
+
+                # Backtrack
+                color[node] = -1
+
+        return False
+
+    def isBipartite(self, adj: list[list[int]]) -> bool:
+
+        V = len(adj)
+
+        # Initialize all vertices as uncolored
+        color = [-1] * V
+
+        return self.solve(0, V, color, adj)
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V * 2^V)
+- Space Complexity: O(V)
+
+---
+
+## Approach 2: Better Solution (DFS)
+
+### Python Code
+
+```python
+class Solution:
+
+    def isBipartite(self, adj: list[list[int]]) -> bool:
+
+        V = len(adj)
+
+        # Initialize all vertices as uncolored
+        color = [-1] * V
+
+        # Handle disconnected graphs
+        for i in range(V):
+
+            if color[i] != -1:
+                continue
+
+            # Initialize DFS stack
+            stack = [i]
+            color[i] = 0
+
+            while stack:
+
+                node = stack.pop()
+
+                for neighbor in adj[node]:
+
+                    # Assign opposite color
+                    if color[neighbor] == -1:
+
+                        color[neighbor] = 1 - color[node]
+                        stack.append(neighbor)
+
+                    # Check color conflict
+                    elif color[neighbor] == color[node]:
+                        return False
+
+        return True
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V + E)
+- Space Complexity: O(V)
+
+---
+
+## Approach 3: Optimized Solution (BFS)
+
+### Python Code
+
+```python
+from collections import deque
+
+class Solution:
+
+    def isBipartite(self, adj: list[list[int]]) -> bool:
+
+        V = len(adj)
+
+        # -1 means uncolored
+        color = [-1] * V
+
+        # Queue for BFS
+        q = deque()
+
+        # Handle disconnected graphs
+        for i in range(V):
+
+            if color[i] == -1:
+
+                # Assign first color
+                color[i] = 0
+                q.append(i)
+
+                # Perform BFS
+                while q:
+
+                    u = q.popleft()
+
+                    # Traverse adjacent vertices
+                    for v in adj[u]:
+
+                        # Assign opposite color
+                        if color[v] == -1:
+
+                            color[v] = 1 - color[u]
+                            q.append(v)
+
+                        # Check color conflict
+                        elif color[v] == color[u]:
+                            return False
+
+        return True
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V + E)
+- Space Complexity: O(V)
+
+Where:
+- V = Number of vertices
+- E = Number of edges
+
+---
+
