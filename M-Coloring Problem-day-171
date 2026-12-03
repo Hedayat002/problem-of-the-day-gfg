@@ -1,0 +1,174 @@
+# M-Coloring Problem
+
+
+## Approach 1: Brute Force — Generate All Color Combinations
+
+### Python Code
+
+```python
+from itertools import product
+
+class Solution:
+    def graphColoring(self, adj, m):
+
+        V = len(adj)
+
+        # Generate all possible color combinations
+        for color in product(range(m), repeat=V):
+
+            valid = True
+
+            # Check all adjacent vertices
+            for u in range(V):
+
+                for v in adj[u]:
+
+                    if color[u] == color[v]:
+                        valid = False
+                        break
+
+                if not valid:
+                    break
+
+            if valid:
+                return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(m^V * (V + E))
+- Space Complexity: O(V + m)
+
+---
+
+## Approach 2: Better Solution — Backtracking
+
+### Python Code
+
+```python
+class Solution:
+
+    def isSafe(self, vertex, col, adj, color):
+
+        # Check all adjacent vertices
+        for neighbor in adj[vertex]:
+
+            if neighbor == vertex or color[neighbor] == col:
+                return False
+
+        return True
+
+    def canColor(self, vertex, m, adj, color):
+
+        # All vertices are colored successfully
+        if vertex == len(color):
+            return True
+
+        # Try all possible colors
+        for col in range(m):
+
+            if self.isSafe(vertex, col, adj, color):
+
+                color[vertex] = col
+
+                # Recursively color remaining vertices
+                if self.canColor(vertex + 1, m, adj, color):
+                    return True
+
+                # Backtrack
+                color[vertex] = -1
+
+        return False
+
+    def graphColoring(self, adj, m):
+
+        V = len(adj)
+
+        if m == 1:
+            return not any(adj)
+
+        color = [-1] * V
+
+        return self.canColor(0, m, adj, color)
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V * m^V)
+- Space Complexity: O(V)
+
+---
+
+## Approach 3: Optimized Solution — Bitmasking + Greedy Ordering + Backtracking
+
+### Python Code
+
+```python
+class Solution:
+
+    def graphColoring(self, adj, m):
+
+        V = len(adj)
+
+        if m == 1:
+            return not any(adj)
+
+        # Step 1: Build adjacency bitmasks
+        mask = [0] * V
+
+        for u in range(V):
+
+            for v in adj[u]:
+
+                if u == v:
+                    return False
+
+                mask[u] |= (1 << v)
+
+        # Step 2: Process higher-degree vertices first
+        order = sorted(
+            range(V),
+            key=lambda u: len(adj[u]),
+            reverse=True
+        )
+
+        # Step 3: Store vertices assigned to each color
+        colorMask = [0] * m
+
+        def solve(index, used):
+
+            # All vertices are successfully colored
+            if index == V:
+                return True
+
+            vertex = order[index]
+            bit = 1 << vertex
+
+            # Try existing colors and at most one new color
+            for col in range(min(used + 1, m)):
+
+                # Check adjacent color conflict
+                if mask[vertex] & colorMask[col]:
+                    continue
+
+                # Assign color
+                colorMask[col] |= bit
+
+                if solve(index + 1, max(used, col + 1)):
+                    return True
+
+                # Backtrack
+                colorMask[col] ^= bit
+
+            return False
+
+        return solve(0, 0)
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V + E + V log V + m^V)
+- Space Complexity: O(V + m)
+
