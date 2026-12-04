@@ -1,0 +1,118 @@
+# ============================================================
+# Approach 1: DFS (Visited + Path Visited)
+# ============================================================
+
+class Solution:
+    def isCyclic(self, adj):
+        import sys
+        V = len(adj)
+        sys.setrecursionlimit(max(sys.getrecursionlimit(), 2 * V + 100))
+
+        visited = [False] * V
+        pathVisited = [False] * V
+
+        def dfs(node):
+            visited[node] = True
+            pathVisited[node] = True
+
+            for neighbor in adj[node]:
+                if not visited[neighbor]:
+                    if dfs(neighbor):
+                        return True
+
+                elif pathVisited[neighbor]:
+                    return True
+
+            pathVisited[node] = False
+            return False
+
+        for node in range(V):
+            if not visited[node]:
+                if dfs(node):
+                    return True
+
+        return False
+
+# Time Complexity:  O(V + E)
+# Space Complexity: O(V)
+
+
+# ============================================================
+# Approach 2: Iterative DFS (Three Color Method)
+# ============================================================
+
+class Solution:
+    def isCyclic(self, adj):
+        V = len(adj)
+
+        # 0 = Unvisited
+        # 1 = Currently Visiting
+        # 2 = Completely Visited
+
+        color = [0] * V
+
+        for node in range(V):
+            if color[node] != 0:
+                continue
+
+            color[node] = 1
+            stack = [(node, iter(adj[node]))]
+
+            while stack:
+                curr, neighbors = stack[-1]
+                neighbor = next(neighbors, None)
+
+                if neighbor is None:
+                    color[curr] = 2
+                    stack.pop()
+
+                elif color[neighbor] == 1:
+                    return True
+
+                elif color[neighbor] == 0:
+                    color[neighbor] = 1
+                    stack.append((neighbor, iter(adj[neighbor])))
+
+        return False
+
+# Time Complexity:  O(V + E)
+# Space Complexity: O(V)
+
+
+# ============================================================
+# Approach 3: BFS (Topological Sort - Kahn's Algorithm)
+# ============================================================
+
+from collections import deque
+
+class Solution:
+    def isCyclic(self, adj):
+        V = len(adj)
+        indegree = [0] * V
+
+        for node in range(V):
+            for neighbor in adj[node]:
+                indegree[neighbor] += 1
+
+        queue = deque()
+
+        for node in range(V):
+            if indegree[node] == 0:
+                queue.append(node)
+
+        count = 0
+
+        while queue:
+            node = queue.popleft()
+            count += 1
+
+            for neighbor in adj[node]:
+                indegree[neighbor] -= 1
+
+                if indegree[neighbor] == 0:
+                    queue.append(neighbor)
+
+        return count != V
+
+# Time Complexity:  O(V + E)
+# Space Complexity: O(V)
