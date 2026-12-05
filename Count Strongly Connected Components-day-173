@@ -1,0 +1,133 @@
+# Count Strongly Connected Components
+
+## 1. Kosaraju's Algorithm
+
+```python
+import sys
+sys.setrecursionlimit(200000)
+
+class Solution:
+    def countSCC(self, adj):
+        V = len(adj)
+        visited = [False] * V
+        stack = []
+
+        # Step 1: Store vertices in finishing order
+        def dfs(node):
+            visited[node] = True
+
+            for nei in adj[node]:
+                if not visited[nei]:
+                    dfs(nei)
+
+            stack.append(node)
+
+        for i in range(V):
+            if not visited[i]:
+                dfs(i)
+
+        # Step 2: Reverse all edges
+        transpose = [[] for _ in range(V)]
+
+        for u in range(V):
+            for v in adj[u]:
+                transpose[v].append(u)
+
+        # Step 3: DFS on reversed graph
+        visited = [False] * V
+
+        def dfs2(node):
+            visited[node] = True
+
+            for nei in transpose[node]:
+                if not visited[nei]:
+                    dfs2(nei)
+
+        count = 0
+
+        while stack:
+            node = stack.pop()
+
+            if not visited[node]:
+                count += 1
+                dfs2(node)
+
+        return count
+```
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V + E)
+
+---
+
+## 2. Tarjan's Algorithm (Space Optimized)
+
+```python
+import sys
+sys.setrecursionlimit(200000)
+
+class Solution:
+    def countSCC(self, adj):
+        V = len(adj)
+
+        disc = [-1] * V
+        low = [-1] * V
+        inStack = [False] * V
+        stack = []
+
+        timer = 0
+        count = 0
+
+        def dfs(node):
+            nonlocal timer, count
+
+            disc[node] = low[node] = timer
+            timer += 1
+
+            stack.append(node)
+            inStack[node] = True
+
+            for nei in adj[node]:
+
+                # Unvisited vertex
+                if disc[nei] == -1:
+                    dfs(nei)
+                    low[node] = min(low[node], low[nei])
+
+                # Vertex present in stack
+                elif inStack[nei]:
+                    low[node] = min(low[node], disc[nei])
+
+            # Root of a strongly connected component
+            if low[node] == disc[node]:
+                count += 1
+
+                while True:
+                    top = stack.pop()
+                    inStack[top] = False
+
+                    if top == node:
+                        break
+
+        for i in range(V):
+            if disc[i] == -1:
+                dfs(i)
+
+        return count
+```
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Auxiliary Space | DFS Passes |
+|---|---|---|---|
+| Kosaraju's Algorithm | O(V + E) | O(V + E) | 2 |
+| Tarjan's Algorithm | O(V + E) | O(V) | 1 |
+
+**Note:** Both approaches use recursive DFS. Iterative DFS can avoid recursion-depth issues on large graphs.
+
+**Topics:** Graph, DFS, Strongly Connected Components, Kosaraju's Algorithm, Tarjan's Algorithm
