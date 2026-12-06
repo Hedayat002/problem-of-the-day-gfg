@@ -1,0 +1,151 @@
+
+# Ancestor Nodes in DAG
+
+
+## Approach 1: Brute Force — DFS on Reversed Graph
+
+```python
+class Solution:
+
+    def dfs(self, u, adj, vis):
+
+        vis[u] = True
+
+        for v in adj[u]:
+            if not vis[v]:
+                self.dfs(v, adj, vis)
+
+    def findAncestors(self, adj: list[list[int]]) -> list[list[int]]:
+
+        n = len(adj)
+
+        # Create reversed adjacency list
+        adjRev = [[] for _ in range(n)]
+
+        for u in range(n):
+            for v in adj[u]:
+                adjRev[v].append(u)
+
+        # Store ancestors of each node
+        res = [[] for _ in range(n)]
+
+        for i in range(n):
+
+            vis = [False] * n
+
+            # DFS on reversed graph
+            self.dfs(i, adjRev, vis)
+
+            # Collect ancestors in sorted order
+            for j in range(n):
+                if vis[j] and i != j:
+                    res[i].append(j)
+
+        return res
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V × (V + E))
+- **Space Complexity:** O(V + E)
+
+---
+
+## Approach 2: Better — DFS on Original Graph
+
+```python
+class Solution:
+
+    def findAncestors(self, adj: list[list[int]]) -> list[list[int]]:
+
+        n = len(adj)
+
+        res = [[] for _ in range(n)]
+
+        def dfs(u, ancestor, vis):
+
+            vis[u] = True
+
+            for v in adj[u]:
+                if not vis[v]:
+
+                    # Store ancestor
+                    res[v].append(ancestor)
+
+                    dfs(v, ancestor, vis)
+
+        # Traverse from every possible ancestor
+        for i in range(n):
+
+            vis = [False] * n
+
+            dfs(i, i, vis)
+
+        return res
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V × (V + E))
+- **Space Complexity:** O(V)
+
+---
+
+## Approach 3: Optimized — Topological Sort + Bitmask
+
+```python
+from collections import deque
+
+class Solution:
+
+    def findAncestors(self, adj: list[list[int]]) -> list[list[int]]:
+
+        n = len(adj)
+
+        indegree = [0] * n
+        ancestors = [0] * n
+
+        # Step 1: Calculate indegree
+        for u in range(n):
+            for v in adj[u]:
+                indegree[v] += 1
+
+        # Step 2: Insert nodes having zero indegree
+        q = deque()
+
+        for i in range(n):
+            if indegree[i] == 0:
+                q.append(i)
+
+        # Step 3: Kahn's Algorithm
+        while q:
+
+            u = q.popleft()
+
+            for v in adj[u]:
+
+                # Merge ancestors of u and include u
+                ancestors[v] |= ancestors[u] | (1 << u)
+
+                indegree[v] -= 1
+
+                if indegree[v] == 0:
+                    q.append(v)
+
+        # Step 4: Convert bitmasks into sorted lists
+        res = [[] for _ in range(n)]
+
+        for i in range(n):
+            for j, bit in enumerate(reversed(bin(ancestors[i])[2:])):
+                if bit == "1":
+                    res[i].append(j)
+
+        return res
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O((V + E) × ⌈V/W⌉ + V²)
+- **Space Complexity:** O(V × ⌈V/W⌉ + V)
+
+---
