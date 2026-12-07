@@ -1,0 +1,163 @@
+# Shortest Path with at most K Nodes
+
+## Approach 1: Brute Force (DFS + Backtracking)
+
+```python
+class Solution:
+    def findCheapestCost(self, V, edges, src, dst, k):
+
+        adj = [[] for _ in range(V)]
+
+        for u, v, w in edges:
+            adj[u].append((v, w))
+
+        ans = float('inf')
+
+        def dfs(node, cost, stops):
+            nonlocal ans
+
+            if cost >= ans:
+                return
+
+            if node == dst:
+                ans = min(ans, cost)
+                return
+
+            if stops == k + 1:
+                return
+
+            for ngbr, wt in adj[node]:
+                dfs(ngbr, cost + wt, stops + 1)
+
+        dfs(src, 0, 0)
+
+        return ans if ans != float('inf') else -1
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(V + E + (D + 1)^(K + 1))
+- **Space Complexity:** O(V + E + K)
+
+> D = Maximum outdegree of a vertex.
+
+---
+
+## Approach 2: Better Solution (BFS + Queue)
+
+```python
+from collections import deque
+
+class Solution:
+    def findCheapestCost(self, V, edges, src, dst, k):
+
+        # Build adjacency list
+        adj = [[] for _ in range(V)]
+
+        for u, v, w in edges:
+            adj[u].append((v, w))
+
+        prices = [float('inf')] * V
+        prices[src] = 0
+
+        q = deque([(src, 0)])
+
+        k += 1
+
+        # Level-wise BFS traversal
+        while q and k > 0:
+
+            nextPrices = {}
+
+            for _ in range(len(q)):
+
+                node, cost = q.popleft()
+
+                for ngbr, wt in adj[node]:
+
+                    newCost = cost + wt
+
+                    if newCost < prices[ngbr]:
+
+                        prices[ngbr] = newCost
+                        nextPrices[ngbr] = newCost
+
+            q.extend(nextPrices.items())
+
+            k -= 1
+
+        return prices[dst] if prices[dst] != float('inf') else -1
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(V + (K + 1) * E)
+- **Space Complexity:** O(V + E)
+
+---
+
+## Approach 3: Optimized Solution (Bellman-Ford Algorithm)
+
+```python
+class Solution:
+    def findCheapestCost(self, V, edges, src, dst, k):
+
+        dist = [float('inf')] * V
+        dist[src] = 0
+
+        # K intermediate nodes allow K + 1 edges
+        for _ in range(k + 1):
+
+            updates = {}
+
+            # Relax all edges
+            for u, v, w in edges:
+
+                if dist[u] != float('inf'):
+
+                    newCost = dist[u] + w
+
+                    if newCost < updates.get(v, dist[v]):
+                        updates[v] = newCost
+
+            # Early stopping
+            if not updates:
+                break
+
+            # Apply updates after each iteration
+            for node, cost in updates.items():
+                dist[node] = cost
+
+        return dist[dst] if dist[dst] != float('inf') else -1
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(V + (K + 1) * E)
+- **Space Complexity:** O(V)
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Space Complexity |
+|----------|-----------------|------------------|
+| DFS + Backtracking | Exponential | O(V + E + K) |
+| BFS + Queue | O(V + (K + 1) * E) | O(V + E) |
+| Bellman-Ford | O(V + (K + 1) * E) | O(V) |
+
+## Key Concepts
+
+- Graph
+- Directed Weighted Graph
+- Depth First Search (DFS)
+- Breadth First Search (BFS)
+- Queue
+- Shortest Path
+- Bellman-Ford Algorithm
+- Edge Relaxation
+- Early Stopping
+
+## Important Note
+
+At most K intermediate nodes means at most K + 1 edges.
+
+Bellman-Ford is the optimal approach among these three solutions
+because it requires only O(V) auxiliary space.
