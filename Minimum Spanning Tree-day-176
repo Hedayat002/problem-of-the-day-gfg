@@ -1,0 +1,155 @@
+# Minimum Spanning Tree (Prim's Algorithm)
+---
+
+## 1. Brute Force Solution — Edge Scanning
+
+```python
+class Solution:
+    def primMST(self, adj: list[list[list[int]]]) -> int:
+
+        V = len(adj)
+        visited = [False] * V
+        visited[0] = True
+        mst_sum = 0
+
+        for _ in range(V - 1):
+
+            minWt = float('inf')
+            nextNode = -1
+
+            for u in range(V):
+
+                if visited[u]:
+
+                    for v, w in adj[u]:
+
+                        if not visited[v] and w < minWt:
+                            minWt = w
+                            nextNode = v
+
+            visited[nextNode] = True
+            mst_sum += minWt
+
+        return mst_sum
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V × E)
+- **Auxiliary Space Complexity:** O(V)
+
+---
+
+## 2. Better Solution — Prim's Algorithm Using Key Array
+
+```python
+class Solution:
+    def primMST(self, adj: list[list[list[int]]]) -> int:
+
+        V = len(adj)
+        visited = [False] * V
+        key = [float('inf')] * V
+
+        key[0] = 0
+        mst_sum = 0
+
+        for _ in range(V):
+
+            node = -1
+            minWt = float('inf')
+
+            for i in range(V):
+
+                if not visited[i] and key[i] < minWt:
+                    minWt = key[i]
+                    node = i
+
+            visited[node] = True
+            mst_sum += minWt
+
+            for adjNode, edgeWt in adj[node]:
+
+                if not visited[adjNode] and edgeWt < key[adjNode]:
+                    key[adjNode] = edgeWt
+
+        return mst_sum
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V² + E)
+- **Auxiliary Space Complexity:** O(V)
+
+---
+
+## 3. Optimized Solution — Prim's Algorithm Using Min Heap
+
+```python
+import heapq
+
+class Solution:
+    def primMST(self, adj: list[list[list[int]]]) -> int:
+
+        V = len(adj)
+        visited = [False] * V
+        pq = [(0, 0)]  # (weight, node)
+        mst_sum = 0
+        count = 0
+
+        while pq:
+
+            wt, node = heapq.heappop(pq)
+
+            if visited[node]:
+                continue
+
+            visited[node] = True
+            mst_sum += wt
+            count += 1
+
+            # Early stopping
+            if count == V:
+                return mst_sum
+
+            for adjNode, edgeWt in adj[node]:
+
+                if not visited[adjNode]:
+                    heapq.heappush(pq, (edgeWt, adjNode))
+
+        return mst_sum
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O((V + E) log V)
+- **Auxiliary Space Complexity:** O(V + E)
+
+### Key Optimizations
+
+- Uses a min heap to select the minimum-weight edge efficiently.
+- Uses a visited array to prevent cycles.
+- Avoids processing already visited vertices.
+- Terminates early when all vertices are included in the MST.
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Auxiliary Space |
+|----------|-----------------|-----------------|
+| Brute Force (Edge Scanning) | O(V × E) | O(V) |
+| Better (Key Array) | O(V² + E) | O(V) |
+| Optimized (Min Heap) | O((V + E) log V) | O(V + E) |
+
+## Key Takeaways
+
+- Prim's Algorithm follows a greedy approach.
+- An MST contains exactly V - 1 edges.
+- A visited array prevents the formation of cycles.
+- Min Heap implementation is preferable for sparse graphs.
+- Key Array implementation can be preferable for dense graphs.
+- Early stopping avoids unnecessary heap operations.
+
+## Problem Link
+
+[Minimum Spanning Tree - GeeksforGeeks](https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1)
