@@ -1,0 +1,153 @@
+# Minimum Weight Cycle
+
+## 1. Brute Force Solution (DFS + Backtracking)
+
+```python
+class Solution:
+    def findMinCycle(self, adj):
+        V = len(adj)
+        ans = float('inf')
+        visited = [False] * V
+
+        def dfs(start, node, cost, length):
+            nonlocal ans
+
+            if cost >= ans:
+                return
+
+            visited[node] = True
+
+            for ngbr, wt in adj[node]:
+
+                if ngbr == start and length >= 3:
+                    ans = min(ans, cost + wt)
+
+                elif ngbr > start and not visited[ngbr]:
+                    dfs(start, ngbr, cost + wt, length + 1)
+
+            visited[node] = False
+
+        for start in range(V):
+            dfs(start, start, 0, 1)
+
+        return ans
+```
+
+- **Time Complexity:** O(V!)
+- **Space Complexity:** O(V)
+
+---
+
+## 2. Better Solution (Edge Removal + Dijkstra's Algorithm)
+
+```python
+import heapq
+
+class Solution:
+    def findMinCycle(self, adj):
+        V = len(adj)
+        ans = float('inf')
+
+        def dijkstra(src, dst):
+            dist = [float('inf')] * V
+            dist[src] = 0
+
+            pq = [(0, src)]
+
+            while pq:
+                d, node = heapq.heappop(pq)
+
+                if d > dist[node]:
+                    continue
+
+                if node == dst:
+                    return d
+
+                for ngbr, wt in adj[node]:
+
+                    # Skip the removed edge
+                    if (node == src and ngbr == dst or
+                        node == dst and ngbr == src):
+                        continue
+
+                    newDist = d + wt
+
+                    if newDist < dist[ngbr]:
+                        dist[ngbr] = newDist
+                        heapq.heappush(pq, (newDist, ngbr))
+
+            return float('inf')
+
+        for u in range(V):
+            for v, w in adj[u]:
+
+                # Process each undirected edge once
+                if u < v:
+                    ans = min(ans, w + dijkstra(u, v))
+
+        return ans
+```
+
+- **Time Complexity:** O(E × (V + E) × log V)
+- **Space Complexity:** O(V + E)
+
+---
+
+## 3. Optimized Solution (Modified Floyd Warshall Algorithm)
+
+```python
+class Solution:
+    def findMinCycle(self, adj):
+        V = len(adj)
+        INF = float('inf')
+
+        graph = [[INF] * V for _ in range(V)]
+
+        # Construct adjacency matrix
+        for u in range(V):
+            for v, w in adj[u]:
+                graph[u][v] = w
+
+        # Initialize distance matrix
+        dist = [row[:] for row in graph]
+
+        for i in range(V):
+            dist[i][i] = 0
+
+        ans = INF
+
+        for k in range(V):
+
+            # Find minimum cycle involving vertex k
+            for i in range(k):
+                for j in range(i + 1, k):
+
+                    cycle = (
+                        dist[i][j] +
+                        graph[i][k] +
+                        graph[k][j]
+                    )
+
+                    ans = min(ans, cycle)
+
+            # Floyd Warshall relaxation
+            for i in range(V):
+
+                if dist[i][k] == INF:
+                    continue
+
+                for j in range(V):
+
+                    dist[i][j] = min(
+                        dist[i][j],
+                        dist[i][k] + dist[k][j]
+                    )
+
+        return ans
+```
+
+- **Time Complexity:** O(V³)
+- **Space Complexity:** O(V²)
+
+---
+
