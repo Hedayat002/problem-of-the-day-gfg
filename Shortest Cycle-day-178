@@ -1,0 +1,193 @@
+# Shortest Cycle
+
+## Approach 1: Brute Force — Remove Each Edge + BFS
+
+### Python Code
+
+```python
+from collections import deque
+
+class Solution:
+
+    def bfs(self, src, dst, adj):
+        V = len(adj)
+
+        dist = [-1] * V
+        dist[src] = 0
+
+        q = deque([src])
+
+        while q:
+            node = q.popleft()
+
+            if node == dst:
+                return dist[node]
+
+            for ngbr in adj[node]:
+
+                # Skip the removed edge
+                if (node == src and ngbr == dst or
+                    node == dst and ngbr == src):
+                    continue
+
+                if dist[ngbr] == -1:
+                    dist[ngbr] = dist[node] + 1
+                    q.append(ngbr)
+
+        return float('inf')
+
+    def shortCycle(self, adj):
+        V = len(adj)
+        ans = float('inf')
+
+        for u in range(V):
+            for v in adj[u]:
+
+                # Process each undirected edge once
+                if u < v:
+                    ans = min(ans, self.bfs(u, v, adj) + 1)
+
+        return ans if ans != float('inf') else -1
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(E × (V + E) + V)
+- **Auxiliary Space:** O(V)
+
+---
+
+## Approach 2: Better — BFS From Every Vertex
+
+### Python Code
+
+```python
+from collections import deque
+
+class Solution:
+
+    def bfs(self, start, adj):
+        V = len(adj)
+
+        dist = [-1] * V
+        parent = [-1] * V
+
+        dist[start] = 0
+        q = deque([start])
+
+        ans = float('inf')
+
+        while q:
+            node = q.popleft()
+
+            for ngbr in adj[node]:
+
+                # Unvisited node
+                if dist[ngbr] == -1:
+                    dist[ngbr] = dist[node] + 1
+                    parent[ngbr] = node
+                    q.append(ngbr)
+
+                # Cycle detected
+                elif parent[node] != ngbr and parent[ngbr] != node:
+                    cycleLen = dist[node] + dist[ngbr] + 1
+                    ans = min(ans, cycleLen)
+
+        return ans
+
+    def shortCycle(self, adj):
+        V = len(adj)
+        ans = float('inf')
+
+        # Run BFS from every vertex
+        for i in range(V):
+            ans = min(ans, self.bfs(i, adj))
+
+        return ans if ans != float('inf') else -1
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V × (V + E))
+- **Auxiliary Space:** O(V)
+
+---
+
+## Approach 3: Optimized — BFS + Pruning + Early Stopping
+
+### Python Code
+
+```python
+from collections import deque
+
+class Solution:
+
+    def bfs(self, start, adj, ans):
+        V = len(adj)
+
+        dist = [-1] * V
+        parent = [-1] * V
+
+        dist[start] = 0
+        q = deque([start])
+
+        while q:
+            node = q.popleft()
+
+            # Prune unnecessary BFS levels
+            if 2 * dist[node] >= ans:
+                break
+
+            for ngbr in adj[node]:
+
+                # Unvisited node
+                if dist[ngbr] == -1:
+                    dist[ngbr] = dist[node] + 1
+                    parent[ngbr] = node
+                    q.append(ngbr)
+
+                # Cycle detected
+                elif parent[node] != ngbr and parent[ngbr] != node:
+                    cycleLen = dist[node] + dist[ngbr] + 1
+                    ans = min(ans, cycleLen)
+
+                    # Minimum possible cycle length
+                    if ans == 3:
+                        return 3
+
+        return ans
+
+    def shortCycle(self, adj):
+        V = len(adj)
+        ans = float('inf')
+
+        for i in range(V):
+
+            # Skip vertices with degree less than 2
+            if len(adj[i]) < 2:
+                continue
+
+            ans = self.bfs(i, adj, ans)
+
+            # Early stopping
+            if ans == 3:
+                return 3
+
+        return ans if ans != float('inf') else -1
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V × (V + E))
+- **Auxiliary Space:** O(V)
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Auxiliary Space |
+|----------|-----------------|-----------------|
+| Brute Force | O(E × (V + E) + V) | O(V) |
+| Better | O(V × (V + E)) | O(V) |
+| Optimized | O(V × (V + E)) | O(V) |
+
