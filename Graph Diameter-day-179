@@ -1,0 +1,153 @@
+# Graph Diameter
+
+## Approach 1: Brute Force (BFS From Every Vertex)
+
+```python
+from collections import deque
+
+class Solution:
+    def diameter(self, adj):
+        V = len(adj)
+        ans = 0
+
+        for src in range(V):
+
+            dist = [-1] * V
+            dist[src] = 0
+
+            q = deque([src])
+
+            while q:
+                node = q.popleft()
+
+                for ngbr in adj[node]:
+
+                    if dist[ngbr] == -1:
+                        dist[ngbr] = dist[node] + 1
+                        q.append(ngbr)
+
+                        ans = max(ans, dist[ngbr])
+
+        return ans
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V * (V + E)) = O(V²)
+- Space Complexity: O(V)
+
+---
+
+## Approach 2: Better Solution (Tree DP Using Iterative DFS)
+
+```python
+class Solution:
+    def diameter(self, adj):
+        V = len(adj)
+
+        parent = [-1] * V
+        height = [0] * V
+
+        stack = [0]
+        order = []
+        ans = 0
+
+        # Generate DFS traversal order
+        while stack:
+            node = stack.pop()
+            order.append(node)
+
+            for ngbr in adj[node]:
+
+                if ngbr != parent[node]:
+                    parent[ngbr] = node
+                    stack.append(ngbr)
+
+        # Process children before their parents
+        for node in reversed(order):
+
+            first = 0
+            second = 0
+
+            for ngbr in adj[node]:
+
+                if ngbr != parent[node]:
+
+                    h = height[ngbr] + 1
+
+                    if h > first:
+                        second = first
+                        first = h
+
+                    elif h > second:
+                        second = h
+
+            height[node] = first
+
+            ans = max(ans, first + second)
+
+        return ans
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V + E)
+- Space Complexity: O(V)
+
+---
+
+## Approach 3: Optimized Solution (Two BFS Traversals)
+
+```python
+from collections import deque
+
+class Solution:
+
+    def bfs(self, src, adj):
+        V = len(adj)
+
+        dist = [-1] * V
+        dist[src] = 0
+
+        q = deque([src])
+        farthest = src
+
+        while q:
+            node = q.popleft()
+
+            for ngbr in adj[node]:
+
+                if dist[ngbr] == -1:
+
+                    dist[ngbr] = dist[node] + 1
+                    q.append(ngbr)
+
+                    if dist[ngbr] > dist[farthest]:
+                        farthest = ngbr
+
+        return farthest, dist[farthest]
+
+    def diameter(self, adj):
+
+        # First BFS: Find one endpoint of diameter
+        farthest, _ = self.bfs(0, adj)
+
+        # Second BFS: Find the diameter
+        _, ans = self.bfs(farthest, adj)
+
+        return ans
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(V + E)
+- Space Complexity: O(V)
+
+---
+
+
+`Graph` `BFS` `DFS` `Tree` `Tree DP` `Graph Diameter`
+
+## Company Tags
+
+`NPCI`
