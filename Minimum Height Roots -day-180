@@ -1,0 +1,171 @@
+# Minimum Height Roots
+
+**Difficulty:** Medium  
+**Platform:** GeeksforGeeks
+
+## 1. Brute Force Solution — BFS from Every Vertex
+
+```python
+from collections import deque
+
+class Solution:
+    def minHeightRoot(self, adj: list[list[int]]) -> list[int]:
+        V = len(adj)
+        minHeight = float('inf')
+        ans = []
+
+        for src in range(V):
+            dist = [-1] * V
+            dist[src] = 0
+
+            q = deque([src])
+            height = 0
+
+            while q:
+                node = q.popleft()
+
+                for ngbr in adj[node]:
+                    if dist[ngbr] == -1:
+                        dist[ngbr] = dist[node] + 1
+                        q.append(ngbr)
+
+                        height = max(height, dist[ngbr])
+
+            if height < minHeight:
+                minHeight = height
+                ans = [src]
+
+            elif height == minHeight:
+                ans.append(src)
+
+        return ans
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(V²)
+- **Space Complexity:** O(V)
+
+---
+
+## 2. Better Solution — Tree Diameter Using Two BFS
+
+```python
+from collections import deque
+
+class Solution:
+
+    def bfs(self, src, adj):
+        V = len(adj)
+
+        dist = [-1] * V
+        parent = [-1] * V
+
+        dist[src] = 0
+        q = deque([src])
+        farthest = src
+
+        while q:
+            node = q.popleft()
+
+            for ngbr in adj[node]:
+
+                if dist[ngbr] == -1:
+                    dist[ngbr] = dist[node] + 1
+                    parent[ngbr] = node
+                    q.append(ngbr)
+
+                    if dist[ngbr] > dist[farthest]:
+                        farthest = ngbr
+
+        return farthest, parent
+
+    def minHeightRoot(self, adj: list[list[int]]) -> list[int]:
+
+        # Find first endpoint of diameter
+        u, _ = self.bfs(0, adj)
+
+        # Find second endpoint of diameter
+        v, parent = self.bfs(u, adj)
+
+        # Reconstruct diameter path
+        path = []
+
+        while v != -1:
+            path.append(v)
+            v = parent[v]
+
+        n = len(path)
+
+        # Odd number of vertices
+        if n % 2 == 1:
+            return [path[n // 2]]
+
+        # Even number of vertices
+        return [path[n // 2 - 1], path[n // 2]]
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(V)
+- **Space Complexity:** O(V)
+
+---
+
+## 3. Optimized Solution — Topological Sorting (Leaf Trimming)
+
+```python
+from collections import deque
+
+class Solution:
+    def minHeightRoot(self, adj: list[list[int]]) -> list[int]:
+        V = len(adj)
+
+        # Handle edge cases
+        if V <= 2:
+            return list(range(V))
+
+        degree = [len(adj[i]) for i in range(V)]
+
+        q = deque()
+
+        # Add all leaf nodes
+        for i in range(V):
+            if degree[i] == 1:
+                q.append(i)
+
+        remaining = V
+
+        # Remove leaf nodes level by level
+        while remaining > 2:
+
+            size = len(q)
+            remaining -= size
+
+            for _ in range(size):
+                node = q.popleft()
+
+                for ngbr in adj[node]:
+
+                    degree[ngbr] -= 1
+
+                    # New leaf node
+                    if degree[ngbr] == 1:
+                        q.append(ngbr)
+
+        # Remaining nodes are minimum height roots
+        return list(q)
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(V)
+- **Space Complexity:** O(V)
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Space Complexity |
+|----------|-----------------|------------------|
+| Brute Force — BFS from Every Vertex | O(V²) | O(V) |
+| Better — Tree Diameter Using Two BFS | O(V) | O(V) |
+| Optimized — Topological Sorting | O(V) | O(V) |
+
