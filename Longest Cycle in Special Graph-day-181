@@ -1,0 +1,165 @@
+# Longest Cycle in Special Graph
+
+---
+
+## Approach 1: Brute Force — Traversal from Every Node
+
+```python
+class Solution:
+    def longestCycle(self, adj: list[list[int]]) -> int:
+        V = len(adj)
+        ans = -1
+
+        for i in range(V):
+
+            dist = {}
+            node = i
+            step = 0
+
+            while node != -1:
+
+                # Cycle detected
+                if node in dist:
+                    ans = max(ans, step - dist[node])
+                    break
+
+                dist[node] = step
+                step += 1
+
+                # Move to the next node
+                node = adj[node][0] if adj[node] else -1
+
+        return ans
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V²)
+- **Space Complexity:** O(V)
+
+---
+
+## Approach 2: BFS — Kahn's Algorithm
+
+```python
+from collections import deque
+
+class Solution:
+    def longestCycle(self, adj: list[list[int]]) -> int:
+        V = len(adj)
+        indegree = [0] * V
+
+        # Calculate indegree
+        for u in range(V):
+            for v in adj[u]:
+                indegree[v] += 1
+
+        q = deque()
+
+        # Add nodes having zero indegree
+        for i in range(V):
+            if indegree[i] == 0:
+                q.append(i)
+
+        # Remove nodes that are not part of cycles
+        while q:
+            node = q.popleft()
+
+            for nbr in adj[node]:
+                indegree[nbr] -= 1
+
+                if indegree[nbr] == 0:
+                    q.append(nbr)
+
+        ans = -1
+
+        # Find the length of remaining cycles
+        for i in range(V):
+
+            if indegree[i] > 0:
+
+                node = i
+                cycleLen = 0
+
+                while indegree[node] > 0:
+                    indegree[node] = 0
+                    cycleLen += 1
+                    node = adj[node][0]
+
+                ans = max(ans, cycleLen)
+
+        return ans
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E) = O(V)
+- **Space Complexity:** O(V)
+
+---
+
+## Approach 3: Optimized — DFS + Distance Tracking
+
+```python
+import sys
+sys.setrecursionlimit(10**6)
+
+class Solution:
+
+    def dfs(self, node, adj, visited, dist):
+
+        visited[node] = True
+        tempAns = -1
+
+        # Continue DFS for all neighbors
+        for nbr in adj[node]:
+
+            # If neighbor is not visited
+            if not visited[nbr]:
+
+                dist[nbr] = dist[node] + 1
+
+                tempAns = max(
+                    tempAns,
+                    self.dfs(nbr, adj, visited, dist)
+                )
+
+            # Cycle detected in current recursion path
+            elif dist[nbr] != -1:
+
+                cycleLen = dist[node] - dist[nbr] + 1
+
+                tempAns = max(tempAns, cycleLen)
+
+        # Remove from recursion stack
+        dist[node] = -1
+
+        return tempAns
+
+    def longestCycle(self, adj: list[list[int]]) -> int:
+
+        V = len(adj)
+
+        visited = [False] * V
+        dist = [-1] * V
+        ans = -1
+
+        for i in range(V):
+
+            if not visited[i]:
+
+                dist[i] = 0
+
+                ans = max(
+                    ans,
+                    self.dfs(i, adj, visited, dist)
+                )
+
+        return ans
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E) = O(V)
+- **Space Complexity:** O(V)
+
