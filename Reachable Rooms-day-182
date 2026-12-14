@@ -1,0 +1,203 @@
+# Reachable Rooms
+## Approach 1: Brute Force — DFS from Every Room
+
+```python
+class Solution:
+    def dfs(self, node, adj, visited, count):
+        stack = [node]
+        visited[node] = True
+
+        while stack:
+            node = stack.pop()
+            count[node] += 1
+
+            for nei in adj[node]:
+                if not visited[nei]:
+                    visited[nei] = True
+                    stack.append(nei)
+
+    def reachableRooms(self, n, gates):
+        adj = [[] for _ in range(n + 1)]
+
+        for u, v in gates:
+            adj[u].append(v)
+
+        count = [0] * (n + 1)
+
+        # Perform DFS from every room
+        for i in range(1, n + 1):
+            visited = [False] * (n + 1)
+            self.dfs(i, adj, visited, count)
+
+        ans = 0
+
+        # Count rooms reachable from every room
+        for i in range(1, n + 1):
+            if count[i] == n:
+                ans += 1
+
+        return ans
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n * (n + m))
+- **Space Complexity:** O(n + m)
+
+**Note:** Iterative DFS avoids recursion-depth errors, but this approach may cause TLE.
+
+---
+
+## Approach 2: Better Solution — Kosaraju's Algorithm
+
+```python
+class Solution:
+    def reachableRooms(self, n, gates):
+        adj = [[] for _ in range(n + 1)]
+        rev = [[] for _ in range(n + 1)]
+
+        for u, v in gates:
+            adj[u].append(v)
+            rev[v].append(u)
+
+        visited = [False] * (n + 1)
+        order = []
+
+        # Step 1: Find finishing order
+        for i in range(1, n + 1):
+            if visited[i]:
+                continue
+
+            stack = [(i, 0)]
+            visited[i] = True
+
+            while stack:
+                node, idx = stack[-1]
+
+                if idx < len(adj[node]):
+                    nei = adj[node][idx]
+                    stack[-1] = (node, idx + 1)
+
+                    if not visited[nei]:
+                        visited[nei] = True
+                        stack.append((nei, 0))
+                else:
+                    order.append(node)
+                    stack.pop()
+
+        # Step 2: Find strongly connected components
+        comp = [-1] * (n + 1)
+        sizes = []
+
+        for i in reversed(order):
+            if comp[i] != -1:
+                continue
+
+            cid = len(sizes)
+            stack = [i]
+            comp[i] = cid
+            size = 0
+
+            while stack:
+                node = stack.pop()
+                size += 1
+
+                for nei in rev[node]:
+                    if comp[nei] == -1:
+                        comp[nei] = cid
+                        stack.append(nei)
+
+            sizes.append(size)
+
+        # Step 3: Calculate SCC outdegree
+        outdegree = [0] * len(sizes)
+
+        for u, v in gates:
+            if comp[u] != comp[v]:
+                outdegree[comp[u]] += 1
+
+        # Step 4: Find unique sink SCC
+        ans = 0
+
+        for i in range(len(sizes)):
+            if outdegree[i] == 0:
+                if ans != 0:
+                    return 0
+
+                ans = sizes[i]
+
+        return ans
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m)
+- **Space Complexity:** O(n + m)
+
+---
+
+## Approach 3: Optimized Solution — Reverse Graph + Mother Vertex
+
+### Intuition
+
+- Reverse all edges of the original graph.
+- Find a potential mother vertex in the reversed graph.
+- Verify whether the candidate can reach all rooms in the reversed graph.
+- If not, return 0.
+- Otherwise, count all rooms reachable from the candidate in the original graph.
+
+```python
+class Solution:
+    def dfs(self, src, adj, visited):
+        stack = [src]
+        visited[src] = True
+        count = 0
+
+        while stack:
+            node = stack.pop()
+            count += 1
+
+            for nei in adj[node]:
+                if not visited[nei]:
+                    visited[nei] = True
+                    stack.append(nei)
+
+        return count
+
+    def reachableRooms(self, n, gates):
+        adj = [[] for _ in range(n + 1)]
+        rev = [[] for _ in range(n + 1)]
+
+        # Build original and reversed graphs
+        for u, v in gates:
+            adj[u].append(v)
+            rev[v].append(u)
+
+        visited = [False] * (n + 1)
+        candidate = -1
+
+        # Step 1: Find potential mother vertex
+        # in the reversed graph
+        for i in range(1, n + 1):
+            if not visited[i]:
+                self.dfs(i, rev, visited)
+                candidate = i
+
+        # Step 2: Verify the candidate
+        visited = [False] * (n + 1)
+
+        if self.dfs(candidate, rev, visited) != n:
+            return 0
+
+        # Step 3: Count rooms in candidate's SCC
+        visited = [False] * (n + 1)
+
+        return self.dfs(candidate, adj, visited)
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m)
+- **Space Complexity:** O(n + m)
+
+---
