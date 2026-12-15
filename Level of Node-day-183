@@ -1,0 +1,112 @@
+# Level of Node
+
+## 1. Recursive DFS
+
+```python
+class Solution:
+    def dfs(self, curr, x, currlevel, adj, vis):
+
+        if curr == x:
+            return currlevel
+
+        vis[curr] = True
+
+        for nei in adj[curr]:
+
+            if not vis[nei]:
+
+                level = self.dfs(nei, x, currlevel + 1, adj, vis)
+
+                if level != -1:
+                    return level
+
+        return -1
+
+    def nodeLevel(self, adj: list[list[int]], x: int) -> int:
+
+        V = len(adj)
+        vis = [False] * V
+
+        return self.dfs(0, x, 0, adj, vis)
+```
+
+**Time Complexity:** O(V + E)  
+**Space Complexity:** O(V)
+
+---
+
+## 2. Iterative DFS
+
+```python
+class Solution:
+    def nodeLevel(self, adj: list[list[int]], x: int) -> int:
+
+        V = len(adj)
+        vis = [False] * V
+
+        stack = [(0, 0)]
+        vis[0] = True
+
+        while stack:
+
+            node, level = stack.pop()
+
+            if node == x:
+                return level
+
+            for nei in adj[node]:
+
+                if not vis[nei]:
+
+                    vis[nei] = True
+                    stack.append((nei, level + 1))
+
+        return -1
+```
+
+**Time Complexity:** O(V + E)  
+**Space Complexity:** O(V)
+
+---
+
+## 3. Breadth First Search (BFS)
+
+```python
+from collections import deque
+
+class Solution:
+    def nodeLevel(self, adj: list[list[int]], x: int) -> int:
+
+        V = len(adj)
+
+        vis = [False] * V
+        vis[0] = True
+
+        q = deque([0])
+        level = 0
+
+        while q:
+
+            size = len(q)
+
+            for _ in range(size):
+
+                node = q.popleft()
+
+                if node == x:
+                    return level
+
+                for nei in adj[node]:
+
+                    if not vis[nei]:
+
+                        vis[nei] = True
+                        q.append(nei)
+
+            level += 1
+
+        return -1
+```
+
+**Time Complexity:** O(V + E)  
+**Space Complexity:** O(V)
