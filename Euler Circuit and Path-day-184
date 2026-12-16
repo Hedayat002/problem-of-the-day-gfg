@@ -1,0 +1,198 @@
+# Euler Circuit and Path
+
+## 1. Recursive DFS
+
+```python
+class Solution:
+
+    def dfs(self, u, vis, adj):
+        vis[u] = True
+
+        for v in adj[u]:
+            if not vis[v]:
+                self.dfs(v, vis, adj)
+
+    def isConnected(self, adj):
+        V = len(adj)
+        vis = [False] * V
+
+        # Find the first non-zero degree vertex
+        i = 0
+
+        while i < V:
+            if len(adj[i]) > 0:
+                break
+            i += 1
+
+        # Graph has no edges
+        if i == V:
+            return True
+
+        self.dfs(i, vis, adj)
+
+        # Check connectivity
+        for i in range(V):
+            if not vis[i] and len(adj[i]) > 0:
+                return False
+
+        return True
+
+    def isEulerCircuit(self, adj):
+
+        if not self.isConnected(adj):
+            return 0
+
+        odd = 0
+
+        # Count odd-degree vertices
+        for i in range(len(adj)):
+            if len(adj[i]) % 2 == 1:
+                odd += 1
+
+        if odd > 2:
+            return 0
+
+        return 1 if odd else 2
+```
+
+- Time Complexity: O(V + E)
+- Space Complexity: O(V)
+
+---
+
+## 2. BFS
+
+```python
+from collections import deque
+
+class Solution:
+
+    def isConnected(self, adj):
+        V = len(adj)
+        vis = [False] * V
+        start = -1
+
+        # Find the first non-zero degree vertex
+        for i in range(V):
+            if adj[i]:
+                start = i
+                break
+
+        # Graph has no edges
+        if start == -1:
+            return True
+
+        q = deque([start])
+        vis[start] = True
+
+        while q:
+            node = q.popleft()
+
+            for nei in adj[node]:
+                if not vis[nei]:
+                    vis[nei] = True
+                    q.append(nei)
+
+        # Check connectivity
+        for i in range(V):
+            if adj[i] and not vis[i]:
+                return False
+
+        return True
+
+    def isEulerCircuit(self, adj):
+
+        if not self.isConnected(adj):
+            return 0
+
+        odd = 0
+
+        for neighbors in adj:
+            if len(neighbors) % 2 == 1:
+                odd += 1
+
+            # Early stopping
+            if odd > 2:
+                return 0
+
+        return 1 if odd else 2
+```
+
+- Time Complexity: O(V + E)
+- Space Complexity: O(V)
+
+---
+
+## 3. Iterative DFS + Early Stopping
+
+```python
+class Solution:
+
+    def isEulerCircuit(self, adj):
+        V = len(adj)
+
+        odd = 0
+        start = -1
+        nonZero = 0
+
+        # Count odd and non-zero degree vertices
+        for i in range(V):
+
+            degree = len(adj[i])
+
+            if degree > 0:
+                start = i
+                nonZero += 1
+
+            if degree % 2 == 1:
+                odd += 1
+
+            # Early stopping
+            if odd > 2:
+                return 0
+
+        # Graph has no edges
+        if start == -1:
+            return 2
+
+        vis = [False] * V
+        vis[start] = True
+
+        stack = [start]
+        count = 0
+
+        # Iterative DFS
+        while stack:
+            node = stack.pop()
+            count += 1
+
+            for nei in adj[node]:
+                if not vis[nei]:
+                    vis[nei] = True
+                    stack.append(nei)
+
+        # Check connectivity
+        if count != nonZero:
+            return 0
+
+        return 1 if odd else 2
+```
+
+- Time Complexity: O(V + E)
+- Space Complexity: O(V)
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Space Complexity |
+|---|---|---|
+| Recursive DFS | O(V + E) | O(V) |
+| BFS | O(V + E) | O(V) |
+| Iterative DFS + Early Stopping | O(V + E) | O(V) |
+
+## Note
+
+Iterative DFS avoids recursion depth errors in Python and
+allows early termination when more than two odd-degree
+vertices are found.
