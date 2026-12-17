@@ -1,0 +1,128 @@
+# Graph is Tree or Not
+
+## 1. Brute Force Solution (BFS Without Adjacency List)
+
+```python
+from collections import deque
+
+class Solution:
+    def isTree(self, V: int, edges: list[list[int]]) -> bool:
+
+        if len(edges) != V - 1:
+            return False
+
+        visited = [False] * V
+        visited[0] = True
+
+        q = deque([0])
+        count = 1
+
+        while q:
+            node = q.popleft()
+
+            for u, v in edges:
+
+                if u == node and not visited[v]:
+                    visited[v] = True
+                    count += 1
+                    q.append(v)
+
+                elif v == node and not visited[u]:
+                    visited[u] = True
+                    count += 1
+                    q.append(u)
+
+        return count == V
+```
+
+- **Time Complexity:** O(V × E + V)
+- **Space Complexity:** O(V)
+
+---
+
+## 2. Better Solution (Disjoint Set Union)
+
+```python
+class Solution:
+
+    def find(self, node, parent):
+
+        if parent[node] != node:
+            parent[node] = self.find(parent[node], parent)
+
+        return parent[node]
+
+    def isTree(self, V: int, edges: list[list[int]]) -> bool:
+
+        if len(edges) != V - 1:
+            return False
+
+        parent = list(range(V))
+        size = [1] * V
+
+        for u, v in edges:
+
+            pu = self.find(u, parent)
+            pv = self.find(v, parent)
+
+            # Cycle detected
+            if pu == pv:
+                return False
+
+            # Union by size
+            if size[pu] < size[pv]:
+                pu, pv = pv, pu
+
+            parent[pv] = pu
+            size[pu] += size[pv]
+
+        return True
+```
+
+- **Time Complexity:** O(V + E × α(V))
+- **Space Complexity:** O(V)
+
+---
+
+## 3. Optimized Solution (BFS + Edge Count)
+
+```python
+from collections import deque
+
+class Solution:
+    def isTree(self, V: int, edges: list[list[int]]) -> bool:
+
+        # A tree must contain exactly V - 1 edges
+        if len(edges) != V - 1:
+            return False
+
+        # Build adjacency list
+        adj = [[] for _ in range(V)]
+
+        for u, v in edges:
+            adj[u].append(v)
+            adj[v].append(u)
+
+        visited = [False] * V
+        visited[0] = True
+
+        q = deque([0])
+        visitedCount = 1
+
+        # Check graph connectivity using BFS
+        while q:
+
+            node = q.popleft()
+
+            for nei in adj[node]:
+
+                if not visited[nei]:
+                    visited[nei] = True
+                    visitedCount += 1
+                    q.append(nei)
+
+        return visitedCount == V
+```
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V)
