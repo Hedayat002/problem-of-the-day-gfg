@@ -1,0 +1,149 @@
+# 1. Brute Force Solution - DFS + Backtracking
+
+class Solution:
+    def shortestPath(self, adj, src, dest):
+        V = len(adj)
+
+        visited = [False] * (V + 1)
+        minDist = float('inf')
+        ans = []
+
+        def dfs(node, cost, path):
+            nonlocal minDist, ans
+
+            if cost > minDist:
+                return
+
+            if node == dest:
+                if cost < minDist or (
+                    cost == minDist and path < ans
+                ):
+                    minDist = cost
+                    ans = path[:]
+
+                return
+
+            visited[node] = True
+
+            for ngbr, wt in adj[node - 1]:
+
+                if not visited[ngbr]:
+                    path.append(ngbr)
+
+                    dfs(ngbr, cost + wt, path)
+
+                    path.pop()
+
+            visited[node] = False
+
+        dfs(src, 0, [src])
+
+        return ans if ans else [-1]
+
+# TC: O(V * V!) for a simple graph
+# SC: O(V)
+
+
+# 2. Better Solution - Dijkstra with Path Tracking
+
+import heapq
+
+class Solution:
+    def shortestPath(self, adj, src, dest):
+        V = len(adj)
+
+        dist = [float('inf')] * (V + 1)
+        paths = [[] for _ in range(V + 1)]
+
+        dist[src] = 0
+        paths[src] = [src]
+
+        pq = [(0, [src], src)]
+
+        while pq:
+
+            d, path, node = heapq.heappop(pq)
+
+            if d != dist[node] or path != paths[node]:
+                continue
+
+            if node == dest:
+                return path
+
+            for ngbr, wt in adj[node - 1]:
+
+                newDist = d + wt
+                newPath = path + [ngbr]
+
+                if newDist < dist[ngbr] or (
+                    newDist == dist[ngbr] and
+                    newPath < paths[ngbr]
+                ):
+                    dist[ngbr] = newDist
+                    paths[ngbr] = newPath
+
+                    heapq.heappush(
+                        pq, (newDist, newPath, ngbr)
+                    )
+
+        return [-1]
+
+# TC: O(V * E * log E)
+# SC: O(V * (V + E))
+
+
+# 3. Optimized Solution - Reverse Dijkstra + Greedy
+
+import heapq
+
+class Solution:
+    def shortestPath(self, adj, src, dest):
+        V = len(adj)
+
+        dist = [float('inf')] * (V + 1)
+        dist[dest] = 0
+
+        pq = [(0, dest)]
+
+        # Step 1: Dijkstra from destination
+        while pq:
+
+            d, node = heapq.heappop(pq)
+
+            if d > dist[node]:
+                continue
+
+            for ngbr, wt in adj[node - 1]:
+
+                newDist = d + wt
+
+                if newDist < dist[ngbr]:
+
+                    dist[ngbr] = newDist
+                    heapq.heappush(pq, (newDist, ngbr))
+
+        # Source cannot reach destination
+        if dist[src] == float('inf'):
+            return [-1]
+
+        # Step 2: Construct lexicographically smallest path
+        ans = [src]
+        node = src
+
+        while node != dest:
+
+            nextNode = float('inf')
+
+            for ngbr, wt in adj[node - 1]:
+
+                if dist[node] == wt + dist[ngbr]:
+
+                    nextNode = min(nextNode, ngbr)
+
+            node = nextNode
+            ans.append(node)
+
+        return ans
+
+# TC: O(V + E * log E)
+# SC: O(V + E)
