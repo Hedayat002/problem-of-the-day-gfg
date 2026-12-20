@@ -1,0 +1,112 @@
+# Longest Common Substring
+
+## 1. Recursion
+
+```python
+class Solution:
+    def solve(self, s1, s2, i, j):
+        if i == 0 or j == 0 or s1[i - 1] != s2[j - 1]:
+            return 0
+
+        return 1 + self.solve(s1, s2, i - 1, j - 1)
+
+    def longCommSubstr(self, s1: str, s2: str) -> int:
+        m, n = len(s1), len(s2)
+        res = 0
+
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                res = max(res, self.solve(s1, s2, i, j))
+
+        return res
+```
+
+- **TC:** O(m × n × min(m, n))
+- **SC:** O(min(m, n))
+
+## 2. Memoization (Top-Down)
+
+```python
+class Solution:
+    def solve(self, s1, s2, i, j, dp):
+        if i == 0 or j == 0:
+            return 0
+
+        if dp[i][j] != -1:
+            return dp[i][j]
+
+        if s1[i - 1] == s2[j - 1]:
+            dp[i][j] = 1 + self.solve(s1, s2, i - 1, j - 1, dp)
+        else:
+            dp[i][j] = 0
+
+        return dp[i][j]
+
+    def longCommSubstr(self, s1: str, s2: str) -> int:
+        m, n = len(s1), len(s2)
+        res = 0
+        dp = [[-1] * (n + 1) for _ in range(m + 1)]
+
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                res = max(res, self.solve(s1, s2, i, j, dp))
+
+        return res
+```
+
+- **TC:** O(m × n)
+- **SC:** O(m × n)
+
+## 3. Tabulation (Bottom-Up)
+
+```python
+class Solution:
+    def longCommSubstr(self, s1: str, s2: str) -> int:
+        m, n = len(s1), len(s2)
+        res = 0
+        dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+
+                if s1[i - 1] == s2[j - 1]:
+                    dp[i][j] = 1 + dp[i - 1][j - 1]
+                else:
+                    dp[i][j] = 0
+
+                res = max(res, dp[i][j])
+
+        return res
+```
+
+- **TC:** O(m × n)
+- **SC:** O(m × n)
+
+## 4. Space Optimization
+
+```python
+class Solution:
+    def longCommSubstr(self, s1: str, s2: str) -> int:
+        m, n = len(s1), len(s2)
+        res = 0
+        prev = [0] * (n + 1)
+
+        for i in range(1, m + 1):
+            curr = [0] * (n + 1)
+
+            for j in range(1, n + 1):
+
+                if s1[i - 1] == s2[j - 1]:
+                    curr[j] = 1 + prev[j - 1]
+                else:
+                    curr[j] = 0
+
+                res = max(res, curr[j])
+
+            prev = curr
+
+        return res
+```
+
+- **TC:** O(m × n)
+- **SC:** O(n)
