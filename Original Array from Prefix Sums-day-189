@@ -1,0 +1,90 @@
+# Original Array from Prefix Sums
+
+## 1. Brute Force Solution
+
+```python
+class Solution:
+    def decodeArray(self, presum: list[int]) -> list[int]:
+
+        n = len(presum)
+        arr = []
+
+        for i in range(n):
+
+            total = 0
+
+            for j in range(i):
+                total += arr[j]
+
+            arr.append(presum[i] - total)
+
+        return arr
+```
+
+- Time Complexity: O(n²)
+- Space Complexity: O(n)
+
+## 2. Better Solution (Running Sum)
+
+```python
+class Solution:
+    def decodeArray(self, presum: list[int]) -> list[int]:
+
+        n = len(presum)
+        arr = []
+        total = 0
+
+        for i in range(n):
+
+            val = presum[i] - total
+            arr.append(val)
+
+            total += val
+
+        return arr
+```
+
+- Time Complexity: O(n)
+- Space Complexity: O(n)
+- Auxiliary Space: O(1)
+
+## 3. Optimized Solution (Prefix Difference)
+
+```python
+class Solution:
+    def decodeArray(self, presum: list[int]) -> list[int]:
+
+        n = len(presum)
+        arr = [presum[0]]
+
+        for i in range(1, n):
+
+            j = presum[i] - presum[i - 1]
+            arr.append(j)
+
+        return arr
+```
+
+- Time Complexity: O(n)
+- Space Complexity: O(n)
+- Auxiliary Space: O(1)
+
+## 4. Space Optimized Solution (In-place)
+
+```python
+class Solution:
+    def decodeArray(self, presum: list[int]) -> list[int]:
+
+        n = len(presum)
+
+        for i in range(n - 1, 0, -1):
+
+            presum[i] -= presum[i - 1]
+
+        return presum
+```
+
+- Time Complexity: O(n)
+- Space Complexity: O(1)
+
+Note: The in-place approach modifies the original input array.
