@@ -1,0 +1,69 @@
+# Total Point Counts from Intervals
+
+# 1. Brute Force Solution
+# Direct Range Updates
+
+class Solution:
+    def pointCounts(self, n: int, intervals: list[list[int]]) -> list[int]:
+        arr = [0] * n
+
+        for l, r, count in intervals:
+            for i in range(l, r + 1):
+                arr[i] += count
+
+        return arr
+
+# TC: O(m * n)
+# SC: O(1) auxiliary space
+
+
+# 2. Better Solution
+# Difference Array with Extra Space
+
+class Solution:
+    def pointCounts(self, n: int, intervals: list[list[int]]) -> list[int]:
+        diff = [0] * (n + 1)
+
+        for l, r, count in intervals:
+            diff[l] += count
+            diff[r + 1] -= count
+
+        arr = [0] * n
+        total = 0
+
+        for i in range(n):
+            total += diff[i]
+            arr[i] = total
+
+        return arr
+
+# TC: O(m + n)
+# SC: O(n) auxiliary space
+
+
+# 3. Optimized Solution
+# In-Place Difference Array + Prefix Sum
+
+class Solution:
+    def pointCounts(self, n: int, intervals: list[list[int]]) -> list[int]:
+        arr = [0] * n
+
+        # Difference Array
+        for l, r, count in intervals:
+            arr[l] += count
+
+            if r + 1 < n:
+                arr[r + 1] -= count
+
+        # Prefix Sum
+        for i in range(1, n):
+            arr[i] += arr[i - 1]
+
+        return arr
+
+# TC: O(m + n)
+# SC: O(1) auxiliary space
+
+# n = Number of points
+# m = Number of intervals
+# Output array space is excluded from auxiliary space.
