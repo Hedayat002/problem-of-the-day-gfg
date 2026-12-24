@@ -1,0 +1,104 @@
+# Longest Equal Subarray with K Increments
+
+
+# 1. Brute Force Solution - Nested Loops
+
+class Solution:
+    def longestEqualK(self, arr: list[int], k: int) -> int:
+        n = len(arr)
+        maxLength = 0
+
+        for i in range(n):
+            total = 0
+            maxi = arr[i]
+
+            for j in range(i, n):
+                total += arr[j]
+                maxi = max(maxi, arr[j])
+
+                length = j - i + 1
+                operations = maxi * length - total
+
+                if operations <= k:
+                    maxLength = max(maxLength, length)
+                else:
+                    break
+
+        return maxLength
+
+# TC: O(N^2)
+# SC: O(1)
+
+
+# 2. Better Solution - Sliding Window + Max Heap
+
+import heapq
+
+class Solution:
+    def longestEqualK(self, arr: list[int], k: int) -> int:
+        n = len(arr)
+        left = 0
+        total = 0
+        maxLength = 0
+
+        heap = []
+
+        for right in range(n):
+            total += arr[right]
+
+            heapq.heappush(heap, (-arr[right], right))
+
+            while -heap[0][0] * (right - left + 1) - total > k:
+
+                total -= arr[left]
+                left += 1
+
+                while heap and heap[0][1] < left:
+                    heapq.heappop(heap)
+
+            maxLength = max(maxLength, right - left + 1)
+
+        return maxLength
+
+# TC: O(N log N)
+# SC: O(N)
+
+
+# 3. Optimized Solution - Sliding Window + Monotonic Deque
+
+from collections import deque
+
+class Solution:
+    def longestEqualK(self, arr: list[int], k: int) -> int:
+        n = len(arr)
+        left = 0
+        maxLength = 0
+        total = 0
+
+        dq = deque()
+
+        for right in range(n):
+            total += arr[right]
+
+            # Maintain decreasing order of elements
+            while dq and arr[dq[-1]] <= arr[right]:
+                dq.pop()
+
+            dq.append(right)
+
+            # Shrink window if increments exceed k
+            while arr[dq[0]] * (right - left + 1) - total > k:
+
+                total -= arr[left]
+
+                if dq[0] == left:
+                    dq.popleft()
+
+                left += 1
+
+            maxLength = max(maxLength, right - left + 1)
+
+        return maxLength
+
+# TC: O(N)
+# SC: O(N)
