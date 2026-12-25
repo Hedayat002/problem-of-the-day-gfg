@@ -1,0 +1,94 @@
+# Nth Term of Product Sequence
+
+# Approach 1: Brute Force (Nested Loops)
+
+class Solution:
+    def findNthTerm(self, n: int, arr: list[int]) -> int:
+        MOD = 10**9 + 7
+        k = len(arr)
+
+        dp = arr[:]
+
+        for i in range(k, n + 1):
+            product = 1
+
+            for j in range(i - k, i):
+                product = (product * dp[j]) % MOD
+
+            dp.append(product)
+
+        return dp[n]
+
+# Time Complexity: O(n * k)
+# Space Complexity: O(n)
+
+
+# Approach 2: Better Solution (Sliding Window + Modular Inverse)
+
+from collections import deque
+
+class Solution:
+    def findNthTerm(self, n: int, arr: list[int]) -> int:
+        MOD = 10**9 + 7
+        k = len(arr)
+
+        dq = deque(arr)
+        product = 1
+
+        for num in arr:
+            product = (product * num) % MOD
+
+        for i in range(k, n + 1):
+            current = product
+
+            if i == n:
+                return current
+
+            outgoing = dq.popleft()
+            inverse = pow(outgoing, MOD - 2, MOD)
+
+            product = (product * inverse) % MOD
+            product = (product * current) % MOD
+
+            dq.append(current)
+
+# Time Complexity: O(n * log MOD) ≈ O(n)
+# Space Complexity: O(k)
+
+
+# Approach 3: Optimized Solution (Circular Array + Modular Inverse)
+
+class Solution:
+    def findNthTerm(self, n: int, arr: list[int]) -> int:
+        MOD = 10**9 + 7
+        k = len(arr)
+
+        product = 1
+
+        # Calculate initial window product
+        for num in arr:
+            product = (product * num) % MOD
+
+        for i in range(k, n + 1):
+            current = product
+
+            if i == n:
+                return current
+
+            # Remove outgoing element
+            outgoing = arr[i % k]
+            inverse = pow(outgoing, MOD - 2, MOD)
+
+            product = (product * inverse) % MOD
+
+            # Add incoming element
+            product = (product * current) % MOD
+
+            # Update circular window
+            arr[i % k] = current
+
+# Time Complexity: O(n * log MOD) ≈ O(n)
+# Space Complexity: O(1) Auxiliary Space
+
+# Note: MOD is a fixed prime constant.
+# The optimized approach modifies the original array in place.
