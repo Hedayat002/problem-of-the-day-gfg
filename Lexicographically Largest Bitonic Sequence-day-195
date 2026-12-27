@@ -1,0 +1,36 @@
+# Problem: Lexicographically Largest Bitonic Sequence
+# Difficulty: Easy
+# Approach: Greedy Construction
+# Time Complexity: O(n)
+# Auxiliary Space Complexity: O(1)
+
+class Solution:
+    def bitonicArray(self, n: int, l: int, r: int) -> list[int]:
+
+        # Check if construction is possible
+        if n > (r - l) * 2 + 1:
+            return [-1]
+
+        # Calculate increasing and decreasing counts
+        decreasingCount = min(n - 1, r - l + 1)
+        increasingCount = n - 1 - decreasingCount
+
+        res = []
+
+        # Insert strictly increasing values
+        while increasingCount > 0:
+            res.append(r - 1 - increasingCount)
+            increasingCount -= 1
+
+        # Insert maximum value before peak
+        res.append(r - 1)
+
+        # Insert peak and strictly decreasing values
+        i = r
+
+        while i >= l and decreasingCount > 0:
+            res.append(i)
+            i -= 1
+            decreasingCount -= 1
+
+        return res
