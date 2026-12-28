@@ -1,0 +1,88 @@
+# Problem: Sum of Subarray Ranges
+# Difficulty: Medium
+
+
+# Approach 1: Brute Force
+# Time Complexity: O(n^3)
+# Space Complexity: O(n)
+
+class Solution:
+    def subarrayRanges(self, arr: list[int]) -> int:
+        n = len(arr)
+        ans = 0
+
+        for i in range(n):
+            for j in range(i, n):
+                subarray = arr[i:j + 1]
+
+                maxi = max(subarray)
+                mini = min(subarray)
+
+                ans += maxi - mini
+
+        return ans
+
+
+# Approach 2: Running Minimum and Maximum
+# Time Complexity: O(n^2)
+# Space Complexity: O(1)
+
+class Solution:
+    def subarrayRanges(self, arr: list[int]) -> int:
+        n = len(arr)
+        ans = 0
+
+        for i in range(n):
+            mini = arr[i]
+            maxi = arr[i]
+
+            for j in range(i, n):
+                mini = min(mini, arr[j])
+                maxi = max(maxi, arr[j])
+
+                ans += maxi - mini
+
+        return ans
+
+
+# Approach 3: Optimized - Monotonic Stack
+# Time Complexity: O(n)
+# Space Complexity: O(n)
+
+class Solution:
+    def subarrayRanges(self, arr: list[int]) -> int:
+        n = len(arr)
+        minSum = 0
+        maxSum = 0
+        stack = []
+
+        # Calculate sum of subarray minimums
+        for i in range(n + 1):
+
+            while stack and (i == n or arr[stack[-1]] >= arr[i]):
+
+                mid = stack.pop()
+
+                left = stack[-1] if stack else -1
+
+                minSum += arr[mid] * (mid - left) * (i - mid)
+
+            stack.append(i)
+
+        stack = []
+
+        # Calculate sum of subarray maximums
+        for i in range(n + 1):
+
+            while stack and (i == n or arr[stack[-1]] <= arr[i]):
+
+                mid = stack.pop()
+
+                left = stack[-1] if stack else -1
+
+                maxSum += arr[mid] * (mid - left) * (i - mid)
+
+            stack.append(i)
+
+        # Return the sum of all subarray ranges
+        return maxSum - minSum
