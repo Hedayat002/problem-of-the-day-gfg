@@ -1,0 +1,149 @@
+# Bridge and Torch
+
+## 1. Recursion
+
+```python
+class Solution:
+    def solve(self, times, n):
+        if n == 0:
+            return 0
+
+        if n == 1:
+            return times[0]
+
+        if n == 2:
+            return times[1]
+
+        if n == 3:
+            return times[0] + times[1] + times[2]
+
+        option1 = (times[1] + times[0] +
+                   times[n - 1] + times[1])
+
+        option2 = (times[n - 1] + times[0] +
+                   times[n - 2] + times[0])
+
+        return min(option1, option2) + self.solve(times, n - 2)
+
+    def minTime(self, times: list[int]) -> int:
+        n = len(times)
+        times.sort()
+
+        return self.solve(times, n)
+```
+
+- **TC:** O(n log n)
+- **SC:** O(n)
+
+## 2. Memoization (Top-Down)
+
+```python
+class Solution:
+    def solve(self, times, n, dp):
+        if n == 0:
+            return 0
+
+        if n == 1:
+            return times[0]
+
+        if n == 2:
+            return times[1]
+
+        if n == 3:
+            return times[0] + times[1] + times[2]
+
+        if dp[n] != -1:
+            return dp[n]
+
+        option1 = (times[1] + times[0] +
+                   times[n - 1] + times[1])
+
+        option2 = (times[n - 1] + times[0] +
+                   times[n - 2] + times[0])
+
+        dp[n] = min(option1, option2) + self.solve(times, n - 2, dp)
+
+        return dp[n]
+
+    def minTime(self, times: list[int]) -> int:
+        n = len(times)
+        times.sort()
+
+        dp = [-1] * (n + 1)
+
+        return self.solve(times, n, dp)
+```
+
+- **TC:** O(n log n)
+- **SC:** O(n)
+
+## 3. Tabulation (Bottom-Up)
+
+```python
+class Solution:
+    def minTime(self, times: list[int]) -> int:
+        n = len(times)
+        times.sort()
+
+        if n == 1:
+            return times[0]
+
+        if n == 2:
+            return times[1]
+
+        dp = [0] * (n + 1)
+
+        dp[1] = times[0]
+        dp[2] = times[1]
+        dp[3] = times[0] + times[1] + times[2]
+
+        for i in range(4, n + 1):
+            option1 = (times[1] + times[0] +
+                       times[i - 1] + times[1])
+
+            option2 = (times[i - 1] + times[0] +
+                       times[i - 2] + times[0])
+
+            dp[i] = min(option1, option2) + dp[i - 2]
+
+        return dp[n]
+```
+
+- **TC:** O(n log n)
+- **SC:** O(n)
+
+## 4. Space Optimization
+
+```python
+class Solution:
+    def minTime(self, times: list[int]) -> int:
+        n = len(times)
+        times.sort()
+
+        ans = 0
+
+        while n > 3:
+            option1 = (times[1] + times[0] +
+                       times[n - 1] + times[1])
+
+            option2 = (times[n - 1] + times[0] +
+                       times[n - 2] + times[0])
+
+            ans += min(option1, option2)
+
+            n -= 2
+
+        if n == 3:
+            ans += times[0] + times[1] + times[2]
+
+        elif n == 2:
+            ans += times[1]
+
+        elif n == 1:
+            ans += times[0]
+
+        return ans
+```
+
+- **TC:** O(n log n)
+- **SC:** O(1) excluding sorting space; O(n) including Python's sorting space.
