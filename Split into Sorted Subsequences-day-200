@@ -1,0 +1,123 @@
+# Split into Sorted Subsequences
+
+## 1. Brute Force Solution — Greedy + Linear Search
+
+```python
+class Solution:
+    def minDecreasingSub(self, arr):
+        tails = []
+
+        for x in arr:
+            idx = -1
+
+            for i in range(len(tails)):
+                if tails[i] > x:
+                    if idx == -1 or tails[i] < tails[idx]:
+                        idx = i
+
+            if idx == -1:
+                tails.append(x)
+            else:
+                tails[idx] = x
+
+        return len(tails)
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(n^2)
+- Space Complexity: O(n)
+
+## 2. Alternative Solution — Dynamic Programming (LNDS)
+
+The minimum number of strictly decreasing subsequences is equal to the length of the Longest Non-Decreasing Subsequence.
+
+```python
+class Solution:
+    def minDecreasingSub(self, arr):
+        n = len(arr)
+        dp = [1] * n
+
+        for i in range(n):
+            for j in range(i):
+                if arr[j] <= arr[i]:
+                    dp[i] = max(dp[i], dp[j] + 1)
+
+        return max(dp)
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(n^2)
+- Space Complexity: O(n)
+
+## 3. Optimized Solution — Greedy + Binary Search
+
+### Approach
+
+- Maintain a sorted array `tails` containing the last element of each decreasing subsequence.
+- For every element, find the first element in `tails` that is strictly greater than the current element using binary search.
+- If such an element exists, replace it with the current element.
+- Otherwise, create a new subsequence by appending the current element.
+- Return the total number of subsequences.
+
+```python
+class Solution:
+    def minDecreasingSub(self, arr):
+        tails = []
+
+        for x in arr:
+            low = 0
+            high = len(tails)
+
+            # Find the first element strictly greater than x
+            while low < high:
+                mid = low + (high - low) // 2
+
+                if tails[mid] <= x:
+                    low = mid + 1
+                else:
+                    high = mid
+
+            # Create a new subsequence
+            if low == len(tails):
+                tails.append(x)
+
+            # Extend an existing subsequence
+            else:
+                tails[low] = x
+
+        return len(tails)
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(n log n)
+- Space Complexity: O(n)
+
+## 4. Optimized Solution — Using bisect_right
+
+```python
+from bisect import bisect_right
+
+class Solution:
+    def minDecreasingSub(self, arr):
+        tails = []
+
+        for x in arr:
+            idx = bisect_right(tails, x)
+
+            if idx == len(tails):
+                tails.append(x)
+            else:
+                tails[idx] = x
+
+        return len(tails)
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(n log n)
+- Space Complexity: O(n)
+
+
