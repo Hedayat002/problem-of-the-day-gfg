@@ -1,0 +1,74 @@
+# Problem: Subarrays with Max in Range
+# Difficulty: Medium
+# Platform: GeeksforGeeks
+
+
+# 1. Brute Force Solution
+# Time Complexity: O(n^2)
+# Space Complexity: O(1)
+
+class Solution:
+    def countSubarrays(self, arr, l, r):
+        n = len(arr)
+        count = 0
+
+        for i in range(n):
+            maxVal = arr[i]
+
+            for j in range(i, n):
+                maxVal = max(maxVal, arr[j])
+
+                if l <= maxVal <= r:
+                    count += 1
+
+        return count
+
+
+# 2. Better Solution - Counting Subarrays
+# Time Complexity: O(n) - Two Passes
+# Space Complexity: O(1)
+
+class Solution:
+    def countSubarrays(self, arr, l, r):
+
+        def countAtMost(limit):
+            count = 0
+            length = 0
+
+            for num in arr:
+                if num <= limit:
+                    length += 1
+                else:
+                    length = 0
+
+                count += length
+
+            return count
+
+        return countAtMost(r) - countAtMost(l - 1)
+
+
+# 3. Optimized Solution - Single Pass
+# Time Complexity: O(n)
+# Space Complexity: O(1)
+
+class Solution:
+    def countSubarrays(self, arr, l, r):
+        count = 0
+        lastInvalid = -1
+        lastValid = -1
+
+        for i in range(len(arr)):
+
+            # Update the last invalid element index
+            if arr[i] > r:
+                lastInvalid = i
+
+            # Update the last valid element index
+            if l <= arr[i] <= r:
+                lastValid = i
+
+            # Count valid subarrays ending at index i
+            count += max(0, lastValid - lastInvalid)
+
+        return count
